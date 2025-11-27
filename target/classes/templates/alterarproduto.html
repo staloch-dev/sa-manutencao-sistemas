@@ -35,7 +35,7 @@
 		
 		<div class="input-field">
 			<input type="text" id="codigo" readonly>
-			<label for="codigo">Código</label>
+			<label for="codigo">Código *</label>
 		</div>
 		<div class="input-field">
 			<input type="text" id="nome" required>
@@ -54,27 +54,27 @@
 			<div id="confeccao" class="col s12">
 				<div class="center-inputs">
 					<div class="input-field">
-						<input type="text" id="peso">
+						<input type="number" step="0.0001"  id="peso">
 						<label for="peso">Peso</label>
 					</div>
 					<div class="input-field">
-						<input type="text" id="modelagem">
+						<input type="number" step="0.0001" id="modelagem">
 						<label for="modelagem">Modelagem</label>
 					</div>
 					<div class="input-field">
-						<input type="text" id="desenvolvimento">
+						<input type="number" step="0.0001" id="desenvolvimento">
 						<label for="desenvolvimento">Desenvolvimento</label>
 					</div>
 					<div class="input-field">
-						<input type="text" id="corte">
+						<input type="number" step="0.0001" id="corte">
 						<label for="corte">Corte</label>
 					</div>
 					<div class="input-field">
-						<input type="text" id="malha">
+						<input type="number" step="0.0001" id="malha">
 						<label for="malha">Malha</label>
 					</div>
 					<div class="input-field">
-						<input type="text" id="costura">
+						<input type="number" step="0.0001" id="costura">
 						<label for="costura">Costura</label>
 					</div>
 				</div>
@@ -82,23 +82,23 @@
 			<div id="detalhes" class="col s12">
 				<div class="center-inputs">
 					<div class="input-field">
-						<input type="text" id="etqmarca">
+						<input type="number" step="0.0001" id="etqmarca">
 						<label for="etqmarca">Etiqueta da marca</label>
 					</div>
 					<div class="input-field">
-						<input type="text" id="etqcomp">
+						<input type="number" step="0.0001" id="etqcomp">
 						<label for="etqcomp">Etiqueta de composição</label>
 					</div>
 					<div class="input-field">
-						<input type="text" id="tag">
+						<input type="number" step="0.0001" id="tag">
 						<label for="tag">Tag</label>
 					</div>
 					<div class="input-field">
-						<input type="text" id="refil">
+						<input type="number" step="0.0001" id="refil">
 						<label for="refil">Refil de pistola</label>
 					</div>
 					<div class="input-field">
-						<input type="text" id="elastico">
+						<input type="number" step="0.0001" id="elastico">
 						<label for="elastico">Elástico 40mm e 20mm</label>
 					</div>
 				</div>
@@ -106,19 +106,19 @@
 			<div id="finalizacao" class="col s12">
 				<div class="center-inputs">
 					<div class="input-field">
-						<input type="text" id="saco">
+						<input type="number" step="0.0001" id="saco">
 						<label for="saco">Saco plástico</label>
 					</div>
 					<div class="input-field">
-						<input type="text" id="fita">
+						<input type="number" step="0.0001" id="fita">
 						<label for="fita">Fita durex</label>
 					</div>
 					<div class="input-field">
-						<input type="text" id="embalagem">
+						<input type="number" step="0.0001" id="embalagem">
 						<label for="embalagem">Embalagem</label>
 					</div>
 					<div class="input-field">
-						<input type="text" id="deslocamento">
+						<input type="number" step="0.0001" id="deslocamento">
 						<label for="deslocamento">Deslocamento</label>
 					</div>
 				</div>
@@ -126,20 +126,20 @@
 			<div id="valores" class="col s12">
 				<div class="center-inputs">
 					<div class="input-field">
-						<input type="text" id="custo">
-						<label for="custo">Custo do produto</label>
+						<input type="number" step="0.0001" id="custo">
+						<label for="custo">Custo do produto *</label>
 					</div>
 					<div class="input-field">
-						<input type="number" id="fatormult" onblur="calcularValorVarejoEAtacado()">
+						<input type="number" step="0.01" id="fatormult" onblur="calcularValorVarejoEAtacado()">
 						<label for="fatormult">Fator de multiplicação *</label>
 					</div>
 					<div class="input-field">
-						<input type="text" id="valorvarejo">
-						<label for="valorvarejo">Valor varejo</label>
+						<input type="number" step="0.01" id="valorvarejo">
+						<label for="valorvarejo">Valor varejo *</label>
 					</div>
 					<div class="input-field">
-						<input type="text" id="valoratacado">
-						<label for="valoratacado">Valor atacado</label>
+						<input type="number" step="0.01" id="valoratacado">
+						<label for="valoratacado">Valor atacado *</label>
 					</div>
 					<button id="cadastrarBtn" class="btn waves-effect waves-light" type="submit">Salvar</button>
 				</div>

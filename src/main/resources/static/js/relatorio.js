@@ -12,12 +12,12 @@ document.addEventListener('DOMContentLoaded', function() {
 
         // Validar datas
         if (!dataInicial || !dataFinal) {
-            alert('Por favor, preencha as datas inicial e final.');
+            M.toast({ html: 'Por favor, preencha as datas inicial e final.', classes: 'yellow darken-2' });
             return;
         }
 
         if (new Date(dataInicial) > new Date(dataFinal)) {
-            alert('A data inicial deve ser anterior ou igual à data final.');
+            M.toast({ html: 'A data inicial deve ser anterior ou igual à data final.', classes: 'yellow darken-2' });
             return;
         }
 

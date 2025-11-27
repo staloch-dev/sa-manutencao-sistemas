@@ -55,7 +55,7 @@ function limparCampos() {
     const campos = [
         'nome', 'peso', 'modelagem', 'desenvolvimento', 'corte', 'malha',
         'costura', 'etqmarca', 'etqcomp', 'tag', 'refil', 'elastico',
-        'saco', 'fita', 'embalagem', 'deslocamento', 'custo', 'precofinal', 'valorsite', 'valorvenda'
+        'saco', 'fita', 'embalagem', 'deslocamento', 'custo', 'precofinal', 'valorsite', 'valorvenda', 'fatormult', 'valorvarejo', 'valoratacado'
     ];
 
     campos.forEach(campo => {
@@ -78,17 +78,6 @@ async function enviarProduto() {
 
     var nome = document.getElementById('nome').value;
     var custoProduto = parseFloat(document.getElementById('custo').value) || 0;
-
-    //Validações
-    if (!nome) {
-        M.toast({ html: 'O campo "Nome" é obrigatório.', classes: 'red' });
-        return;
-    }
-
-    if (custoProduto === 0) {
-        M.toast({ html: 'O custo do produto deve ser maior que zero.', classes: 'red' });
-        return;
-    }
     
     var peso = parseFloat(document.getElementById('peso').value) || 0;
     var modelagem = parseFloat(document.getElementById('modelagem').value) || 0;
@@ -112,6 +101,19 @@ async function enviarProduto() {
     var valorvarejo = parseFloat(document.getElementById('valorvarejo').value) || 0;
     var valoratacado = parseFloat(document.getElementById('valoratacado').value) || 0;
 
+    //Validações
+        const camposFaltando = [];
+    if (!nome) camposFaltando.push('Nome');
+    if (!custoProduto) camposFaltando.push('Custo do produto');
+    if (!fatormult) camposFaltando.push('Fator de multiplicação');
+    if (!valoratacado) camposFaltando.push('Valor no atacado');
+    if (!valorvarejo) camposFaltando.push('Valor no varejo');
+
+    if (camposFaltando.length > 0) {
+        M.toast({ html: `Preencha os seguintes campos obrigatórios: ${camposFaltando.join(', ')}`, classes: 'red' });
+        return;
+    }
+
     var usuarioId = localStorage.getItem('userId');
 
     var produto = {
@@ -134,6 +136,7 @@ async function enviarProduto() {
         fatormult: fatormult,
         valorvarejo: valorvarejo,
         valoratacado: valoratacado,
+        deslocamento: deslocamento,
         usuario: {
             id: usuarioId
         }
@@ -169,7 +172,7 @@ function calcularValorVarejoEAtacado() {
     const fatorMult = parseFloat(document.getElementById('fatormult').value);
 
     if (isNaN(custo) || isNaN(fatorMult)) {
-        M.toast({ html: 'Preencha corretamente os campos de custo e fator multiplicador.', classes: 'red darken-2' });
+        M.toast({ html: 'Preencha corretamente os campos de custo e fator multiplicador.', classes: 'red' });
         return;
     }
 

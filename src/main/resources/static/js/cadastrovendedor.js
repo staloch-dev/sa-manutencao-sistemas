@@ -23,41 +23,27 @@ document.querySelector('.btn').addEventListener('click', async function (e) {
     const observacoes = document.getElementById('observacoes').value.trim();
 
     // Validações obrigatórias
-    let camposInvalidos = [];
+    const camposFaltando = [];
+    if (!nome) camposFaltando.push('Nome');
+    if (!desconto) camposFaltando.push('Desconto');
+    if (!status) camposFaltando.push('Status');
 
-    if (!nome) camposInvalidos.push("Nome");
-    if (!email) camposInvalidos.push("E-mail");
-    if (!desconto) camposInvalidos.push("Desconto");
-    if (!status) camposInvalidos.push("Status");
-
-    if (camposInvalidos.length > 0) {
-        M.toast({
-            html: `Os campos obrigatórios não foram preenchidos: ${camposInvalidos.join(', ')}`,
-            classes: 'red'
-        });
-        this.style.backgroundColor = '#FFE100';
+    if (camposFaltando.length > 0) {
+        M.toast({ html: `Preencha os seguintes campos obrigatórios: ${camposFaltando.join(', ')}`, classes: 'yellow darken-2' });
         return;
     }
 
     // Validação do valor do desconto
     const descontoValor = parseFloat(desconto);
     if (descontoValor < 0 || descontoValor > 100) {
-        alert('O desconto deve ser um valor entre 0 e 100.');
-        this.style.backgroundColor = '#FFE100';
-        return;
-    }
-
-    // Validação do e-mail
-    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailPattern.test(email)) {
-        alert('Por favor, insira um e-mail válido.');
+        M.toast({ html: 'O desconto deve ser um valor entre 0 e 100.', classes: 'yellow darken-2' });
         this.style.backgroundColor = '#FFE100';
         return;
     }
 
     // Validação do tamanho das observações
     if (observacoes.length > 250) {
-        alert('As observações devem ter no máximo 250 caracteres.');
+        M.toast({ html: 'As observações devem ter no máximo 250 caracteres.', classes: 'yellow darken-2' });
         this.style.backgroundColor = '#FFE100';
         return;
     }
@@ -96,6 +82,8 @@ document.querySelector('.btn').addEventListener('click', async function (e) {
             document.getElementById('desconto').value = '';
             document.getElementById('status').value = '';
             document.getElementById('observacoes').value = '';
+
+            M.FormSelect.init(document.querySelectorAll('select'));
         } else {
             const errorData = await response.json();
             const errorMsg = errorData.message || errorData.error || 'Erro desconhecido.';
@@ -104,4 +92,16 @@ document.querySelector('.btn').addEventListener('click', async function (e) {
     } catch (error) {
         M.toast({ html: `Erro de conexão: ${error.message}`, classes: 'red' });
     }
+});
+
+function limparLocalStorageExcetoTokenEUsuario() {
+  const token = localStorage.getItem('token');
+  const userId = localStorage.getItem('userId');
+  localStorage.clear();
+  if (token) localStorage.setItem('token', token);
+  if (userId) localStorage.setItem('userId', userId);
+}
+
+window.addEventListener('beforeunload', function () {
+  limparLocalStorageExcetoTokenEUsuario();
 });

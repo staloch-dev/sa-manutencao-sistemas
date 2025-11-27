@@ -30,14 +30,15 @@ async function searchProduto() {
     });
 
     if (!response.ok) {
-        alert('Erro ao buscar produtos: ' + response.statusText);
+        M.toast({ html: `Erro de conexão (endereço): ${response.statusText}`, classes: 'red' });
+        //alert('Erro ao buscar produtos: ' + response.statusText);
         return;
     }
 
     const produtos = await response.json();
     populateResultsTable(produtos);
     } catch (error) {
-        console.error('Erro:', error);
+        M.toast({ html: `Erro ao buscar o produto: ${error.message}`, classes: 'red' });
     }
 }
 
@@ -77,9 +78,11 @@ function renderPage() {
         tbody.appendChild(row);
     });
 
-    document.getElementById('pageInfo').textContent = `Página ${currentPage}`;
+    const totalPages = Math.ceil(produtosPaginados.length / itemsPerPage);
+    document.getElementById('pageInfo').textContent = `Página ${currentPage} de ${totalPages}`;
     document.getElementById('prevButton').disabled = currentPage === 1;
-    document.getElementById('nextButton').disabled = endIndex >= produtosPaginados.length;
+    document.getElementById('nextButton').disabled = currentPage === totalPages;
+
 }
 
 function changePage(direction) {
@@ -116,7 +119,7 @@ async function editproduto(codigo) {
         });
 
         if (!response.ok) {
-            alert('Erro ao buscar produto: ' + response.statusText);
+            M.toast({ html: `Erro ao buscar produto: ${response.statusText}`, classes: 'red' });
             return;
         }
 
@@ -126,8 +129,8 @@ async function editproduto(codigo) {
         window.location.href = '/alterarproduto';
 
     } catch (error) {
+        M.toast({ html: `Erro inesperado ao buscar os dados do produto.`, classes: 'red' });
         console.error('Erro ao buscar produto:', error);
-        alert('Erro inesperado ao buscar os dados do produto.');
     }
 }
 
@@ -147,14 +150,15 @@ async function confirmDelete(id) {
         });
 
         if (response.ok) {
-            alert("Produto excluído com sucesso!");
+            M.toast({ html: 'Produto excluído com sucesso!', classes: 'green' });
             searchProduto(); // Recarrega a lista
         } else {
             const errorData = await response.json();
-            alert("Erro ao excluir o produto: " + (errorData.message || response.statusText));
+            M.toast({ html: `Erro ao excluir o produto: ${errorData.message}`, classes: 'red' });
+            console.error("Erro ao excluir o produto:", (errorData.message || response.statusText));
         }
     } catch (error) {
+        M.toast({ html: `Erro inesperado ao tentar excluir o produto.`, classes: 'red' });
         console.error("Erro ao excluir o produto:", error);
-        alert("Erro inesperado ao tentar excluir o produto.");
     }
 }

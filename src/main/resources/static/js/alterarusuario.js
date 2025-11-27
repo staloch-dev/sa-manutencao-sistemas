@@ -11,7 +11,7 @@ window.onload = function() {
     const usuarioData = localStorage.getItem('usuarioParaEditar');
 
     if (!usuarioData) {
-        alert('Nenhum usuário selecionado para edição.');
+        M.toast({ html: 'Nenhum usuário selecionado para edição.', classes: 'yellow darken-2' });
         window.location.href = '/buscarusuario';
         return;
     }
@@ -47,41 +47,41 @@ document.querySelector('.btn').addEventListener('click', async function(e) {
     if (!confirmarSenha) camposFaltando.push('Confirmar Senha');
 
     if (camposFaltando.length > 0) {
-        alert(`Os seguintes campos são obrigatórios: ${camposFaltando.join(', ')}`);
+        M.toast({ html: `Os seguintes campos são obrigatórios: ${camposFaltando.join(', ')}`, classes: 'red' });
         return;
     }
 
     // Validações adicionais
     if (usuario.length < 3 || usuario.length > 25) {
-        alert('O usuário deve ter entre 3 e 25 caracteres.');
+        M.toast({ html: 'O usuário deve ter entre 3 e 25 caracteres.', classes: 'yellow darken-2' });
         return;
     }
 
     if (usuario.includes(' ')) {
-        alert('O usuário não pode conter espaços.');
+        M.toast({ html: 'O usuário não pode conter espaços.', classes: 'yellow darken-2' });
         return;
     }
 
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailPattern.test(email)) {
-        alert('Por favor, insira um e-mail válido.');
+        M.toast({ html: 'Por favor, insira um e-mail válido.', classes: 'yellow darken-2' });
         return;
     }
 
     const senhaPattern = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^a-zA-Z0-9]).{8,}$/;
     if (senha && !senhaPattern.test(senha)) {
-        alert('A senha deve conter pelo menos uma letra maiúscula, uma letra minúscula, um caractere especial e ter no mínimo 8 caracteres.');
+        M.toast({ html: 'A senha deve conter pelo menos uma letra maiúscula, uma letra minúscula, um caractere especial e ter no mínimo 8 caracteres.', classes: 'yellow darken-2' });
         return;
     }
 
     if (senha !== confirmarSenha) {
-        alert('As senhas não coincidem.');
+        M.toast({ html: 'As senhas não coincidem.', classes: 'yellow darken-2' });
         return;
     }
 
     const usuarioData = localStorage.getItem('usuarioParaEditar');
     if (!usuarioData) {
-        alert('Usuário não encontrado.');
+        M.toast({ html: 'Usuário não encontrado.', classes: 'red' });
         return;
     }
 
@@ -90,7 +90,7 @@ document.querySelector('.btn').addEventListener('click', async function(e) {
 
     const usuarioId = localStorage.getItem('userId');
     if (!usuarioId) {
-        alert('ID do usuário não encontrado. Faça login novamente.');
+        M.toast({ html: 'ID do usuário não encontrado. Faça login novamente.', classes: 'yellow darken-2' });
         return;
     }
 

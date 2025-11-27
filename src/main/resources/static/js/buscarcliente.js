@@ -88,9 +88,10 @@ function renderPage() {
         tbody.appendChild(row);
     });
 
-    document.getElementById('pageInfo').textContent = `Página ${currentPage}`;
+    const totalPages = Math.ceil(clientesPaginados.length / itemsPerPage);
+    document.getElementById('pageInfo').textContent = `Página ${currentPage} de ${totalPages}`;
     document.getElementById('prevButton').disabled = currentPage === 1;
-    document.getElementById('nextButton').disabled = endIndex >= clientesPaginados.length;
+    document.getElementById('nextButton').disabled = currentPage === totalPages;
 }
 
 function changePage(direction) {
@@ -127,7 +128,7 @@ async function editcliente(codigo) {
         });
 
         if (!response.ok) {
-            alert('Erro ao buscar cliente: ' + response.statusText);
+            M.toast({ html: `Erro ao buscar cliente: ${response.statusText}`, classes: 'red' });
             return;
         }
 
@@ -139,7 +140,7 @@ async function editcliente(codigo) {
 
     } catch (error) {
         console.error('Erro ao buscar cliente:', error);
-        alert('Erro inesperado ao buscar os dados do cliente.');
+        M.toast({ html: `Erro inesperado ao buscar os dados do cliente.`, classes: 'red' });
     }
 }
 
@@ -159,15 +160,16 @@ async function confirmDelete(codigo) {
         });
 
         if (response.ok) {
-            alert("Cliente excluído com sucesso!");
+            M.toast({ html: 'Cliente excluído com sucesso!', classes: 'green' });
             searchCliente();
         } else {
             const errorData = await response.json();
-            alert("Erro ao excluir o cliente: " + (errorData.message || response.statusText));
+            M.toast({ html: `Erro ao excluir o cliente: ${response.statusText}`, classes: 'red' });
+            console.log("Erro ao excluir o cliente: " + (errorData.message || response.statusText));
         }
     } catch (error) {
         console.error("Erro ao excluir o cliente:", error);
-        alert("Erro inesperado ao tentar excluir o cliente.");
+        M.toast({ html: `Erro inesperado ao tentar excluir o cliente: ${error.message}`, classes: 'red' });
     }
 }
 

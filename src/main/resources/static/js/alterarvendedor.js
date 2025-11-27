@@ -16,13 +16,14 @@ window.onload = function() {
     const vendedorData = localStorage.getItem('vendedorParaEditar');
 
     if (!vendedorData) {
-        alert('Nenhum vendedor selecionado para edição.');
+        M.toast({ html: 'Nenhum vendedor selecionado para edição.', classes: 'yellow darken-2' });
         window.location.href = '/buscarvendedor';
         return;
     }
 
     const vendedor = JSON.parse(vendedorData);
 
+    document.getElementById('codigo').value = vendedor.id;
     document.getElementById('nome').value = vendedor.nome;
     document.getElementById('sobrenome').value = vendedor.sobrenome;
     document.getElementById('email').value = vendedor.email;
@@ -32,7 +33,7 @@ window.onload = function() {
     const statusElement = document.getElementById('status');
     const statusValue = vendedor.statusVendedor ? vendedor.statusVendedor.toLowerCase() : 'ativo';
     
-    if (statusValue === 'ativo' || statusValue === 'inativo') {
+    if (statusValue === 'ativo' || statusValue === 'desativado') {
         statusElement.value = statusValue;
     } else {
         statusElement.value = 'ativo';
@@ -54,25 +55,34 @@ document.querySelector('.btn').addEventListener('click', async function(e) {
     const observacao = document.getElementById('observacoes').value.trim();
 
     // Validações
+    const camposFaltando = [];
+    if (!nome) camposFaltando.push('Nome');
+    if (!desconto) camposFaltando.push('Desconto');
+    if (!status) camposFaltando.push('Status');
+
+    if (camposFaltando.length > 0) {
+        M.toast({ html: `Preencha os seguintes campos obrigatórios: ${camposFaltando.join(', ')}`, classes: 'yellow darken-2' });
+        return;
+    }
     if (desconto < 0 || desconto > 100) {
-        alert('O desconto deve ser um valor entre 0 e 100.');
+        M.toast({ html: 'O desconto deve ser um valor entre 0 e 100.', classes: 'yellow darken-2' });
         return;
     }
 
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailPattern.test(email)) {
-        alert('Por favor, insira um e-mail válido.');
+        M.toast({ html: 'Por favor, insira um e-mail válido.', classes: 'yellow darken-2' });
         return;
     }
 
     if (observacao.length > 250) {
-        alert('A observação deve ter no máximo 250 caracteres.');
+        M.toast({ html: 'A observação deve ter no máximo 250 caracteres.', classes: 'yellow darken-2' });
         return;
     }
 
     const vendedorData = localStorage.getItem('vendedorParaEditar');
     if (!vendedorData) {
-        alert('Vendedor não encontrado.');
+        M.toast({ html: `Vendedor não encontrado.`, classes: 'red' });
         return;
     }
 
@@ -81,7 +91,7 @@ document.querySelector('.btn').addEventListener('click', async function(e) {
 
     const usuarioId = localStorage.getItem('userId');
     if (!usuarioId) {
-        alert('ID do usuário não encontrado. Faça login novamente.');
+        M.toast({ html: `ID do usuário não encontrado. Faça login novamente.`, classes: 'red' });
         return;
     }
 
@@ -123,6 +133,16 @@ document.querySelector('.btn').addEventListener('click', async function(e) {
     }
 });
 
+function limparLocalStorageExcetoTokenEUsuario() {
+  const token = localStorage.getItem('token');
+  const userId = localStorage.getItem('userId');
+  localStorage.clear();
+  if (token) localStorage.setItem('token', token);
+  if (userId) localStorage.setItem('userId', userId);
+}
+
 window.addEventListener('beforeunload', function () {
-    localStorage.removeItem('vendedorParaEditar');
+    limparLocalStorageExcetoTokenEUsuario();
 });
+
+

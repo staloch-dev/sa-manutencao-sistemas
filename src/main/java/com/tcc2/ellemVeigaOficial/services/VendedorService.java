@@ -33,10 +33,10 @@ public class VendedorService {
     public List<Vendedor> findAll(){
         return repository.findAll();
     }
-
+    /*
     public void delete(Long id){
         repository.deleteById(id);
-    }
+    }*/
 
     public Vendedor update(Long id, Vendedor vendedor){
         if (!repository.existsById(id)) {

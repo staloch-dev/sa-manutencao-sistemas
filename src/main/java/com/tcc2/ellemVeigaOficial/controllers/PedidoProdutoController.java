@@ -20,11 +20,17 @@ import lombok.AllArgsConstructor;
 @RequestMapping("/pedidoproduto")
 public class PedidoProdutoController {
     private PedidoProdutoService service;
-
+/*
     @PostMapping
     public ResponseEntity<PedidoProduto> addPedidoProduto(@RequestBody PedidoProduto pedidoProduto){
         return ResponseEntity.ok(service.addPedidoProduto(pedidoProduto));
-    }
+    }*/
+
+    @PostMapping
+        public ResponseEntity<List<PedidoProduto>> addPedidoProdutos(@RequestBody List<PedidoProduto> pedidoProdutos){
+            return ResponseEntity.ok(service.addPedidoProdutos(pedidoProdutos));
+        }
+
 
     @GetMapping("/{id}")
     public ResponseEntity<PedidoProduto> findById(@PathVariable Long id) {
@@ -45,6 +51,17 @@ public class PedidoProdutoController {
             return ResponseEntity.notFound().build();
         }
     }
+
+    @PutMapping
+    public ResponseEntity<List<PedidoProduto>> updatePedidoProdutos(@RequestBody List<PedidoProduto> pedidoProdutos) {
+        try {
+            List<PedidoProduto> updatedList = service.updatePedidoProdutos(pedidoProdutos);
+            return ResponseEntity.ok(updatedList);
+        } catch (RuntimeException e) {
+            return ResponseEntity.notFound().build();
+        }
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deletePedidoProduto(@PathVariable Long id) {
         service.delete(id);
@@ -57,5 +74,10 @@ public class PedidoProdutoController {
             @RequestParam(required = false) String nomeProduto) {
         List<PedidoProduto> pedidosProdutos = service.buscarPedidoProdutos(codPedido, nomeProduto);
         return ResponseEntity.ok(pedidosProdutos);
+    }
+
+    @GetMapping("/pedido/{pedidoId}")
+    public List<PedidoProduto> getByPedidoId(@PathVariable Long pedidoId) {
+        return service.findByPedidoId(pedidoId);
     }
 }

@@ -11,6 +11,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.Calendar;
 import java.util.List;
 import java.util.Date;
@@ -25,9 +29,16 @@ import lombok.AllArgsConstructor;
 public class ProdutoVendaController {
     private ProdutoVendaService service;
 
+    /*
     @PostMapping
-    public ResponseEntity<ProdutoVenda> addProdutoVenda(@RequestBody ProdutoVenda produtoVenda){
-        return ResponseEntity.ok(service.addProdutoVenda(produtoVenda));
+    public ResponseEntity<List<ProdutoVenda>> addProdutoVendas(@RequestBody List<ProdutoVenda> produtoVendas){
+        return ResponseEntity.ok(service.addProdutoVendas(produtoVendas));
+    }*/
+
+    @PostMapping
+    public ResponseEntity<?> addProdutoVendas(@RequestBody List<ProdutoVenda> produtosVenda) {
+        List<ProdutoVenda> salvos = service.addProdutoVendas(produtosVenda);
+        return ResponseEntity.ok(salvos); // ou uma mensagem se preferir
     }
 
     @GetMapping("/{id}")
@@ -50,6 +61,16 @@ public class ProdutoVendaController {
         }
     }
 
+    @PutMapping
+    public ResponseEntity<List<ProdutoVenda>> updateProdutoVendas(@RequestBody List<ProdutoVenda> produtosVenda) {
+        try {
+            List<ProdutoVenda> atualizados = service.updateProdutosVenda(produtosVenda);
+            return ResponseEntity.ok(atualizados);
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().build();
+        }
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteProdutoVenda(@PathVariable Long id) {
         service.delete(id);
@@ -66,14 +87,21 @@ public class ProdutoVendaController {
 
     @GetMapping("/vendasmes")
     public ResponseEntity<List<VendasPorProdutoDTO>> vendasDoMes() {
-        Calendar cal = Calendar.getInstance();
-        cal.set(Calendar.DAY_OF_MONTH, 1);
-        Date primeiroDia = cal.getTime();
+        ZoneId zoneBrasilia = ZoneId.of("America/Sao_Paulo");
 
-        cal.set(Calendar.DAY_OF_MONTH, cal.getActualMaximum(Calendar.DAY_OF_MONTH));
-        Date ultimoDia = cal.getTime();
+        LocalDate hoje = LocalDate.now(zoneBrasilia);
+        LocalDate primeiroDia = hoje.withDayOfMonth(1);
+        LocalDate ultimoDia = hoje.withDayOfMonth(hoje.lengthOfMonth());
 
-        List<VendasPorProdutoDTO> vendas = service.buscarVendasPorProdutoNoPeriodo(primeiroDia, ultimoDia);
+        ZonedDateTime inicio = primeiroDia.atStartOfDay(zoneBrasilia);
+        ZonedDateTime fim = ultimoDia.atTime(LocalTime.MAX).atZone(zoneBrasilia);
+
+        Date dataInicial = Date.from(inicio.toInstant());
+        Date dataFinal = Date.from(fim.toInstant());
+
+        List<VendasPorProdutoDTO> vendas = service.buscarVendasPorProdutoNoPeriodo(dataInicial, dataFinal);
         return ResponseEntity.ok(vendas);
     }
+
+
 }

@@ -12,7 +12,8 @@ public enum TipoStatus {
     DESATIVADO("Desativado"),
     APROVADO("Aprovado"),
     AGUARDANDO_APROVACAO("Aguardando Aprovação"),
-    REPROVADO("Reprovado");
+    REPROVADO("Reprovado"),
+    FINALIZADO("Finalizado");
 
     private final String descricao;
 
@@ -29,6 +30,8 @@ public enum TipoStatus {
                 return APROVADO;
             case "AGUARDANDO_APROVACAO":
                 return AGUARDANDO_APROVACAO;
+            case "FINALIZADO":
+                return FINALIZADO;
             default:
                 throw new IllegalArgumentException("Valor inválido para o Enum TipoStatus: " + value);
         }

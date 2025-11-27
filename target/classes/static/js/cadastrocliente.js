@@ -1,11 +1,10 @@
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', function () {
     const elems = document.querySelectorAll('select');
     M.FormSelect.init(elems);
 
     const tabs = document.querySelectorAll('.tabs');
     M.Tabs.init(tabs, { swipeable: false });
 });
-
 
 function confirmLogout(event) {
     event.preventDefault();
@@ -28,6 +27,7 @@ function limparCampos() {
 
     const elems = document.querySelectorAll('select');
     M.FormSelect.init(elems);
+    M.updateTextFields();
 }
 
 document.getElementById('cadastrarBtn').addEventListener('click', async function (event) {
@@ -37,12 +37,15 @@ document.getElementById('cadastrarBtn').addEventListener('click', async function
     const cidade = document.getElementById('cidade').value.trim();
     const estado = document.getElementById('estado').value.trim();
     const cep = document.getElementById('cep').value.trim();
+    const nome = document.getElementById('nome').value.trim();
+    const observacao = document.getElementById('observacoes').value.trim();
+    const tipoEntregaInput = document.getElementById('tipo_entrega').value;
+    const formaPagamentoInput = document.getElementById('formapagamento').value;
 
-    if (!logadouro || !cidade || !estado) {
-        M.toast({ html: 'Os campos logadouro, cidade e estado de endereço são obrigatórios.', classes: 'red darken-2' });
+    if (!nome || !logadouro || !cidade || !estado || !formaPagamentoInput || !tipoEntregaInput) {
+        M.toast({ html: 'Preencha todos os campos obrigatórios.', classes: 'red darken-2' });
         return;
     }
-
 
     const token = localStorage.getItem('token');
     const userId = localStorage.getItem('userId');
@@ -52,45 +55,12 @@ document.getElementById('cadastrarBtn').addEventListener('click', async function
         return;
     }
 
-    const enderecoData = {
-        logadouro: logadouro,
-        cidade: cidade,
-        estado: estado,
-        cep: cep
-    };    
-
-    let enderecoId;
-
-    try {
-        const enderecoResponse = await fetch('/endereco', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${token}`
-            },
-            body: JSON.stringify(enderecoData)
-        });
-
-        if (!enderecoResponse.ok) {
-            const errorData = await enderecoResponse.json();
-            throw new Error(errorData.message || 'Erro ao cadastrar endereço');
-        }
-
-        const enderecoResult = await enderecoResponse.json();
-        enderecoId = enderecoResult.id;
-
-        localStorage.setItem('enderecoId', enderecoId);
-    } catch (error) {
-        M.toast({ html: `Erro: ${error.message}`, classes: 'red darken-2' });
-        return;
-    }
-
     const formaPagamentoMap = {
         'dinheiro': 'DINHEIRO',
-        'credito': 'CARTAO_CREDITO',
-        'debito': 'CARTAO_DEBITO',
+        'credito': 'CREDITO',
+        'debito': 'DEBITO',
         'pix': 'PIX',
-        'ted': 'TED_DOC'
+        'ted': 'TED'
     };
 
     const tipoEntregaMap = {
@@ -101,20 +71,21 @@ document.getElementById('cadastrarBtn').addEventListener('click', async function
     };
 
     const clienteData = {
-        nome: document.getElementById('nome').value,
-        observacao: document.getElementById('observacoes').value,
+        nome: nome,
+        observacao: observacao,
+        logadouro: logadouro,
+        cidade: cidade,
+        estado: estado,
+        cep: cep,
         usuario: {
             id: parseInt(userId)
         },
-        endereco: {
-            id: parseInt(enderecoId)
-        },
-        tipo_entrega: tipoEntregaMap[document.getElementById('tipo_entrega').value],
-        forma_pagamento: formaPagamentoMap[document.getElementById('formapagamento').value]
+        tipo_entrega: tipoEntregaMap[tipoEntregaInput],
+        forma_pagamento: formaPagamentoMap[formaPagamentoInput]
     };
 
     try {
-        const clienteResponse = await fetch('/cliente', {
+        const response = await fetch('/cliente', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -123,38 +94,19 @@ document.getElementById('cadastrarBtn').addEventListener('click', async function
             body: JSON.stringify(clienteData)
         });
 
-        if (!clienteResponse.ok) {
-            const errorData = await clienteResponse.json();
+        if (!response.ok) {
+            const errorData = await response.json();
             throw new Error(errorData.message || 'Erro ao cadastrar cliente');
         }
 
-        const clienteResult = await clienteResponse.json();
+        const result = await response.json();
         M.toast({ html: 'Cliente cadastrado com sucesso!', classes: 'green' });
-
         limparCampos();
 
         const instance = M.Tabs.getInstance(document.querySelector('.tabs'));
         instance.select('cliente');
 
-        localStorage.removeItem('enderecoId');
-
     } catch (error) {
         M.toast({ html: `Erro: ${error.message}`, classes: 'red darken-2' });
-
-        // Se o cliente não foi cadastrado, remove o endereço criado
-        if (enderecoId) {
-            try {
-                await fetch(`/endereco/${enderecoId}`, {
-                    method: 'DELETE',
-                    headers: {
-                        'Authorization': `Bearer ${token}`
-                    }
-                });
-                localStorage.removeItem('enderecoId');
-                console.log(`Endereço com ID ${enderecoId} deletado com sucesso.`);
-            } catch (deleteError) {
-                console.error('Erro ao deletar endereço após falha no cadastro do cliente:', deleteError);
-            }
-        }
     }
 });

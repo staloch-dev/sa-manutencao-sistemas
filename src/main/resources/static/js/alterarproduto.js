@@ -17,7 +17,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const produtoData = localStorage.getItem('produtoParaEditar');
 
     if (!produtoData) {
-        alert('Nenhum produto selecionado para edição.');
+        M.toast({ html: 'Nenhum produto selecionado para edição.', classes: 'yellow darken-2' });
         window.location.href = '/buscarproduto';
         return;
     }
@@ -48,6 +48,66 @@ document.addEventListener('DOMContentLoaded', function () {
     document.getElementById('custo').value = produto.custoProduto ?? '';
 
     M.updateTextFields();
+
+     function calcularCusto() {
+        const peso = parseFloat(document.getElementById('peso').value) || 0;
+        const modelagem = parseFloat(document.getElementById('modelagem').value) || 0;
+        const desenvolvimento = parseFloat(document.getElementById('desenvolvimento').value) || 0;
+        const corte = parseFloat(document.getElementById('corte').value) || 0;
+        const malha = parseFloat(document.getElementById('malha').value) || 0;
+        const costura = parseFloat(document.getElementById('costura').value) || 0;
+        const etqmarca = parseFloat(document.getElementById('etqmarca').value) || 0;
+        const etqcomp = parseFloat(document.getElementById('etqcomp').value) || 0;
+        const tag = parseFloat(document.getElementById('tag').value) || 0;
+        const refil = parseFloat(document.getElementById('refil').value) || 0;
+        const elastico = parseFloat(document.getElementById('elastico').value) || 0;
+        const saco = parseFloat(document.getElementById('saco').value) || 0;
+        const fita = parseFloat(document.getElementById('fita').value) || 0;
+        const embalagem = parseFloat(document.getElementById('embalagem').value) || 0;
+        const deslocamento = parseFloat(document.getElementById('deslocamento').value) || 0;
+
+        const custoTotal = peso + modelagem + desenvolvimento + corte + malha + costura +
+                           etqmarca + etqcomp + tag + refil + elastico + saco + fita + embalagem + deslocamento;
+
+        document.getElementById('custo').value = custoTotal.toFixed(4);
+        M.updateTextFields();
+
+        calcularValorVarejoEAtacado();
+    }
+
+    function calcularValorVarejoEAtacado() {
+        const custo = parseFloat(document.getElementById('custo').value);
+        const fatorMult = parseFloat(document.getElementById('fatormult').value);
+
+        if (isNaN(custo) || isNaN(fatorMult)) {
+            M.toast({ html: 'Preencha corretamente os campos de custo e fator multiplicador.', classes: 'red darken-2' });
+            return;
+        }
+
+        const valorVarejo = custo + (custo * (fatorMult / 100));
+        document.getElementById('valorvarejo').value = valorVarejo.toFixed(2);
+
+        const valorAtacado = valorVarejo - (valorVarejo * 0.10);
+        document.getElementById('valoratacado').value = valorAtacado.toFixed(2);
+        M.updateTextFields();
+    }
+
+    // Adiciona listeners para recalcular sempre que algum campo mudar
+    const camposParaCalculo = [
+        'peso', 'modelagem', 'desenvolvimento', 'corte', 'malha', 'costura',
+        'etqmarca', 'etqcomp', 'tag', 'refil', 'elastico',
+        'saco', 'fita', 'embalagem', 'deslocamento', 'fatormult'
+    ];
+
+    camposParaCalculo.forEach(id => {
+        const campo = document.getElementById(id);
+        if (campo) {
+            campo.addEventListener('input', calcularCusto);
+        }
+    });
+
+    // Calcula na carga inicial para garantir que tudo esteja consistente
+    calcularCusto();
 });
 
 document.querySelector('.btn').addEventListener('click', async function (e) {
@@ -74,9 +134,23 @@ document.querySelector('.btn').addEventListener('click', async function (e) {
     const valoratacado = parseFloat(document.getElementById('valoratacado').value);
     const valorvarejo = parseFloat(document.getElementById('valorvarejo').value);
 
+    const camposFaltando = [];
+    if (!nome) camposFaltando.push('Nome');
+    if (!custoProduto) camposFaltando.push('Custo do produto');
+    if (!fatormult) camposFaltando.push('Fator de multiplicação');
+    if (!valoratacado) camposFaltando.push('Valor no atacado');
+    if (!valorvarejo) camposFaltando.push('Valor no varejo');
+
+    if (camposFaltando.length > 0) {
+        M.toast({ html: `Preencha os seguintes campos obrigatórios: ${camposFaltando.join(', ')}`, classes: 'yellow darken-2' });
+        //alert(`Preencha os seguintes campos obrigatórios: ${camposFaltando.join(', ')}`);
+        return;
+    }
+
     const produtoData = localStorage.getItem('produtoParaEditar');
     if (!produtoData) {
-        alert('Produto não encontrado.');
+        M.toast({ html: 'Produto não encontrado.', classes: 'yellow darken-2' });
+        //alert('Produto não encontrado.');
         return;
     }
 
@@ -85,7 +159,8 @@ document.querySelector('.btn').addEventListener('click', async function (e) {
 
     const usuarioId = localStorage.getItem('userId');
     if (!usuarioId) {
-        alert('ID do usuário não encontrado. Faça login novamente.');
+        M.toast({ html: 'ID do usuário não encontrado. Faça login novamente.', classes: 'yellow darken-2' });
+        //alert('ID do usuário não encontrado. Faça login novamente.');
         return;
     }
 

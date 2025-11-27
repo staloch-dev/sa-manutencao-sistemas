@@ -33,8 +33,8 @@ public class PedidoController {
     }*/
 
     @PostMapping
-    public ResponseEntity<Pedido> criarPedido(@RequestBody Pedido pedido) {
-        Pedido salvo = service.salvar(pedido);
+    public ResponseEntity<Pedido> addPedido(@RequestBody Pedido pedido) {
+        Pedido salvo = service.addPedido(pedido);
         return ResponseEntity.ok(salvo);
     }
 
@@ -59,9 +59,15 @@ public class PedidoController {
     }
     
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deletePedido(@PathVariable Long id) {
-        service.delete(id);
-        return ResponseEntity.noContent().build();
+    public ResponseEntity<?> deletePedido(@PathVariable Long id) {
+        try {
+            service.delete(id);
+            return ResponseEntity.noContent().build();
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Pedido não encontrado.");
+        }
     }
 
     @GetMapping("/buscar")

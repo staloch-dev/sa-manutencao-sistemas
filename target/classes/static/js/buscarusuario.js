@@ -32,13 +32,14 @@ async function searchUsers() {
         });
 
         if (!response.ok) {
-            alert('Erro ao buscar usuários: ' + response.statusText);
+            M.toast({ html: `Erro ao buscar usuários: ${response.statusText}`, classes: 'red' });
             return;
         }
 
         const usuarios = await response.json();
         populateResultsTable(usuarios);
     } catch (error) {
+        M.toast({ html: `Erro de conexão: ${error.message}`, classes: 'red' });
         console.error('Erro:', error);
     }
 }
@@ -80,9 +81,10 @@ function renderPage() {
         tbody.appendChild(row);
     });
 
-    document.getElementById('pageInfo').textContent = `Página ${currentPage}`;
+    const totalPages = Math.ceil(usuariosPaginados.length / itemsPerPage);
+    document.getElementById('pageInfo').textContent = `Página ${currentPage} de ${totalPages}`;
     document.getElementById('prevButton').disabled = currentPage === 1;
-    document.getElementById('nextButton').disabled = endIndex >= usuariosPaginados.length;
+    document.getElementById('nextButton').disabled = currentPage === totalPages;
 }
 
 function changePage(direction) {
@@ -108,7 +110,7 @@ async function editusuario(codigo) {
         });
 
         if (!response.ok) {
-            alert('Erro ao buscar usuário: ' + response.statusText);
+            M.toast({ html: `Erro ao buscar usuário: ${response.statusText}`, classes: 'red' });
             return;
         }
 
@@ -119,7 +121,7 @@ async function editusuario(codigo) {
 
     } catch (error) {
         console.error('Erro ao buscar usuário:', error);
-        alert('Erro inesperado ao buscar os dados do usuário.');
+        M.toast({ html: `Erro inesperado ao buscar os dados do usuário.`, classes: 'red' });
     }
 }
 
@@ -139,15 +141,16 @@ async function confirmDelete(id) {
         });
 
         if (response.ok) {
-            alert("Usuário excluído com sucesso!");
+            M.toast({ html: 'Usuário excluído com sucesso!', classes: 'green' });
             searchUsers(); // Recarrega a lista
         } else {
             const errorData = await response.json();
-            alert("Erro ao excluir usuário: " + (errorData.message || response.statusText));
+            M.toast({ html: `Erro ao excluir usuário: ${errorData.message}`, classes: 'red' });
+            console.log("Erro ao excluir usuário: " + (errorData.message || response.statusText));
         }
     } catch (error) {
         console.error("Erro ao excluir usuário:", error);
-        alert("Erro inesperado ao tentar excluir o usuário.");
+        M.toast({ html: `Erro inesperado ao tentar excluir o usuário.`, classes: 'red' });
     }
 }
 

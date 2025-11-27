@@ -12,44 +12,40 @@ function confirmLogout(event) {
 }
 
 async function searchVenda() {
-	const codigo = document.getElementById('codigo').value.trim();
-	const cliente = document.getElementById('cliente').value.trim();
+    const codigo = document.getElementById('codigo').value.trim();
+    const cliente = document.getElementById('cliente').value.trim();
     const pedido = document.getElementById('pedido').value.trim();
-	const dataInicio = document.getElementById('dataInicio').value.trim();
+    const dataInicio = document.getElementById('dataInicio').value.trim();
     const dataFim = document.getElementById('dataFim').value.trim();
+    const token = localStorage.getItem('token');
 
-	const params = new URLSearchParams();
-	if (codigo) params.append('id', codigo);
-	if (cliente) params.append('cliente', cliente);
-    if (pedido) params.append('pedido', pedido); 
-    if (dataInicio) params.append('dataInicio', dataInicio); 
-    if (dataFim) params.append('dataFim', dataFim); 
+    const params = new URLSearchParams();
 
-	try {
-		const response = await fetch(`/venda/buscar?${params.toString()}`, {
-			method: 'GET',
-			headers: {
-				'Authorization': `Bearer ${token}`,
-				'Content-Type': 'application/json'
-			}
-		});
+    if (codigo) params.append('idVenda', codigo);
+    if (cliente) params.append('nomeCliente', cliente);
+    if (pedido) params.append('idPedido', pedido);
+    if (dataInicio) params.append('dataInicial', dataInicio);
+    if (dataFim) params.append('dataFinal', dataFim);
 
-		if (!response.ok) {
-			throw new Error('Erro ao buscar vendas');
-		}
+    try {
+        const response = await fetch(`http://localhost:8080/venda/buscar?${params.toString()}`, {
+            method: 'GET',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            }
+        });
 
-		const vendas = await response.json();
+        if (!response.ok) {
+            throw new Error('Erro ao buscar vendas');
+        }
 
-		let filtrados = vendas;
-		if (codigo) {
-			filtrados = filtrados.filter(c => String(c.id).includes(codigo));
-		}
-
-		populateResultsTable(filtrados);
-	} catch (error) {
-		console.error(error);
-		M.toast({ html: `Erro ao buscar vendas: ${error}`, classes: 'red' });
-	}
+        const vendas = await response.json();
+        populateResultsTable(vendas);
+    } catch (error) {
+        console.error(error);
+        M.toast({ html: `Erro ao buscar vendas: ${error.message}`, classes: 'red' });
+    }
 }
 
 function populateResultsTable(vendas) {
@@ -60,14 +56,14 @@ function populateResultsTable(vendas) {
 
 function renderPage() {
     const tbody = document.querySelector('#resultsTable tbody');
-    tbody.innerHTML = ''; 
+    tbody.innerHTML = '';
 
     const startIndex = (currentPage - 1) * itemsPerPage;
     const endIndex = startIndex + itemsPerPage;
     const pageItems = vendasPaginados.slice(startIndex, endIndex);
 
     if (pageItems.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" style="text-align: center;">Nenhuma vendas encontrada</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align: center;">Nenhuma venda encontrada</td></tr>';
         return;
     }
 
@@ -75,10 +71,9 @@ function renderPage() {
         const row = document.createElement('tr');
         row.innerHTML = `
             <td>${venda.id}</td>
-            <td>${venda.cliente}</td>
-            <td>${venda.pedido}</td>
-            <td>${venda.dataInicio}</td>
-            <td>${venda.dataFim}</td>
+            <td>${venda.pedido?.id || '-'}</td>
+            <td>${venda.cliente?.nome || '-'}</td>
+            <td>R$ ${venda.valorTotal?.toFixed(2) || '0.00'}</td>
             <td>
                 <button class="action-button" onclick="editvenda('${venda.id}')">
                     <span class="material-icons">edit</span>
@@ -91,9 +86,10 @@ function renderPage() {
         tbody.appendChild(row);
     });
 
-    document.getElementById('pageInfo').textContent = `Página ${currentPage}`;
+    const totalPages = Math.ceil(vendasPaginados.length / itemsPerPage);
+    document.getElementById('pageInfo').textContent = `Página ${currentPage} de ${totalPages}`;
     document.getElementById('prevButton').disabled = currentPage === 1;
-    document.getElementById('nextButton').disabled = endIndex >= vendasPaginados.length;
+    document.getElementById('nextButton').disabled = currentPage === totalPages;
 }
 
 function changePage(direction) {
@@ -113,7 +109,7 @@ function clearSearch() {
     document.getElementById('dataInicio').value = '';
     document.getElementById('dataFim').value = '';
     document.querySelector('#resultsTable tbody').innerHTML = '';
-	vendasPaginados = [];
+    vendasPaginados = [];
     currentPage = 1;
     document.getElementById('pageInfo').textContent = 'Página 1';
     document.getElementById('prevButton').disabled = true;
@@ -121,10 +117,10 @@ function clearSearch() {
 }
 
 async function editvenda(codigo) {
-	const token = localStorage.getItem('token');
+    const token = localStorage.getItem('token');
 
     try {
-        const response = await fetch(`/venda/${codigo}`, {
+        const response = await fetch(`http://localhost:8080/venda/${codigo}`, {
             method: 'GET',
             headers: {
                 'Authorization': `Bearer ${token}`,
@@ -133,24 +129,20 @@ async function editvenda(codigo) {
         });
 
         if (!response.ok) {
-            alert('Erro ao buscar venda: ' + response.statusText);
+            M.toast({ html: `Erro ao buscar venda: ${response.statusText}`, classes: 'red' });
             return;
         }
 
         const venda = await response.json();
-
         localStorage.setItem('vendaParaEditar', JSON.stringify(venda));
-
         window.location.href = '/alterarvenda';
-
     } catch (error) {
-        console.error('Erro ao buscar venda:', error);
-        alert('Erro inesperado ao buscar os dados do venda.');
+        M.toast({ html: `Erro inesperado ao buscar os dados da venda: ${error}`, classes: 'red' });
     }
 }
 
 async function confirmDelete(codigo) {
-	const confirmed = confirm("Tem certeza que deseja excluir esta venda?");
+    const confirmed = confirm("Tem certeza que deseja excluir esta venda?");
     if (!confirmed) return;
 
     const token = localStorage.getItem('token');
@@ -165,14 +157,14 @@ async function confirmDelete(codigo) {
         });
 
         if (response.ok) {
-            alert("Venda excluído com sucesso!");
+            M.toast({ html: 'Venda excluída com sucesso!', classes: 'green' });
             searchVenda();
         } else {
-            const errorData = await response.json();
-            alert("Erro ao excluir o venda: " + (errorData.message || response.statusText));
+            const errorText = await response.text(); // Captura mensagem simples retornada
+            M.toast({ html: `Erro ao excluir a venda: ${errorText}`, classes: 'red' });
         }
     } catch (error) {
-        console.error("Erro ao excluir o venda:", error);
-        alert("Erro inesperado ao tentar excluir o venda.");
+        console.error("Erro ao excluir a venda:", error);
+        M.toast({ html: `Erro inesperado ao tentar excluir a venda.`, classes: 'red' });
     }
 }

@@ -7,12 +7,12 @@ document.addEventListener('DOMContentLoaded', function () {
         const password = document.getElementById('password').value;
     
         if (!login || login.trim().length < 3) {
-            alert('Por favor, insira um email válido ou um nome de usuário (mínimo 3 caracteres).');
+            M.toast({ html: 'Por favor, insira um email válido ou um nome de usuário (mínimo 3 caracteres).', classes: 'yellow darken-2' });
             return;
         }
     
         if (!password) {
-            alert('Por favor, insira sua senha.');
+            M.toast({ html: 'Por favor, insira sua senha.', classes: 'yellow darken-2' });
             return;
         }
     
@@ -52,12 +52,12 @@ document.addEventListener('DOMContentLoaded', function () {
                 // Redirecionar para a página inicial
                 window.location.href = "../paginainicial"; // ou qualquer página desejada
             } else {
-                alert('Erro: Token não recebido.');
+                M.toast({ html: `Erro: Token não recebido.`, classes: 'red' });
             }
         })
         .catch(error => {
             console.error('Erro ao se conectar ao servidor:', error);
-            alert('Erro ao se conectar ao servidor: ' + error.message);
+            M.toast({ html: `Erro ao se conectar ao servidor: ${error}`, classes: 'red' });
         });
     });
 });

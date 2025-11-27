@@ -78,7 +78,7 @@ function carregarDadosVendas() {
             criarGraficoPizza(data); // Passa os dados para criar o gráfico
         })
         .catch(error => {
-            alert('Erro ao carregar os dados: ' + error);
+            M.toast({ html: `Erro ao carregar os dados: ${error}`, classes: 'red' });
         });
 }
 

@@ -26,31 +26,31 @@ document.querySelector('.btn').addEventListener('click', async function(e) {
     if (!confirmarSenha) camposFaltando.push('Confirmar Senha');
 
     if (camposFaltando.length > 0) {
-        alert(`Preencha os seguintes campos obrigatórios: ${camposFaltando.join(', ')}`);
+        M.toast({ html: `Preencha os seguintes campos obrigatórios: ${camposFaltando.join(', ')}`, classes: 'yellow darken-2' });
         return;
     }
 
     // Validações adicionais
     if (usuario.length < 3 || usuario.length > 25) {
-        alert('O usuário deve ter entre 3 e 25 caracteres.');
+        M.toast({ html: 'O usuário deve ter entre 3 e 25 caracteres.', classes: 'yellow darken-2' });
         return;
     }
     if (usuario.includes(' ')) {
-        alert('O usuário não pode conter espaços.');
+        M.toast({ html: 'O usuário não pode conter espaços.', classes: 'yellow darken-2' });
         return;
     }
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailPattern.test(email)) {
-        alert('Por favor, insira um e-mail válido.');
+        M.toast({ html: 'Por favor, insira um e-mail válido.', classes: 'yellow darken-2' });
         return;
     }
     const senhaPattern = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^a-zA-Z0-9]).{8,}$/;
     if (!senhaPattern.test(senha)) {
-        alert('A senha deve conter pelo menos uma letra maiúscula, uma letra minúscula, um caractere especial e ter no mínimo 8 caracteres.');
+        M.toast({ html: 'A senha deve conter pelo menos uma letra maiúscula, uma letra minúscula, um caractere especial e ter no mínimo 8 caracteres.', classes: 'yellow darken-2' });
         return;
     }
     if (senha !== confirmarSenha) {
-        alert('As senhas não coincidem.');
+        M.toast({ html: 'As senhas não coincidem.', classes: 'yellow darken-2' });
         return;
     }
 

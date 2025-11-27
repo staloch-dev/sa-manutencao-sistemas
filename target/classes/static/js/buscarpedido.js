@@ -36,7 +36,6 @@ async function searchPedido() {
         }
 
         const pedidos = await response.json();
-        
         let filtrados = pedidos;
 		if (codigo) {
 			filtrados = filtrados.filter(c => String(c.id).includes(codigo));
@@ -48,7 +47,6 @@ async function searchPedido() {
         console.error(error);
 		M.toast({ html: `Erro ao buscar pedidos: ${error}`, classes: 'red' });
     }
-
 }
 
 function populateResultsTable(pedidos) {
@@ -59,23 +57,24 @@ function populateResultsTable(pedidos) {
 
 function renderPage() {
     const tbody = document.querySelector('#resultsTable tbody');
-    tbody.innerHTML = ''; 
+    tbody.innerHTML = '';
 
     const startIndex = (currentPage - 1) * itemsPerPage;
     const endIndex = startIndex + itemsPerPage;
     const pageItems = pedidosPaginados.slice(startIndex, endIndex);
 
     if (pageItems.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" style="text-align: center;">Nenhum pedido encontrado</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="3" style="text-align: center;">Nenhum pedido encontrado</td></tr>';
         return;
     }
 
     pageItems.forEach(pedido => {
+        const dataPedido = formatarDataBrasilia(pedido.data);
+
         const row = document.createElement('tr');
         row.innerHTML = `
             <td>${pedido.id}</td>
-            <td>${pedido.dataInicio}</td>
-            <td>${pedido.dataFim}</td>
+            <td>${dataPedido}</td>
             <td>
                 <button class="action-button" onclick="editpedido('${pedido.id}')">
                     <span class="material-icons">edit</span>
@@ -88,10 +87,12 @@ function renderPage() {
         tbody.appendChild(row);
     });
 
-    document.getElementById('pageInfo').textContent = `Página ${currentPage}`;
+    const totalPages = Math.ceil(pedidosPaginados.length / itemsPerPage);
+    document.getElementById('pageInfo').textContent = `Página ${currentPage} de ${totalPages}`;
     document.getElementById('prevButton').disabled = currentPage === 1;
-    document.getElementById('nextButton').disabled = endIndex >= pedidosPaginados.length;
+    document.getElementById('nextButton').disabled = currentPage === totalPages;
 }
+
 
 function changePage(direction) {
     const totalPages = Math.ceil(pedidosPaginados.length / itemsPerPage);
@@ -128,7 +129,7 @@ async function editpedido(codigo) {
         });
 
         if (!response.ok) {
-            alert('Erro ao buscar pedido: ' + response.statusText);
+            M.toast({ html: `Erro ao buscar pedido: ${response.statusText}`, classes: 'red' });
             return;
         }
 
@@ -140,12 +141,12 @@ async function editpedido(codigo) {
 
     } catch (error) {
         console.error('Erro ao buscar pedido:', error);
-        alert('Erro inesperado ao buscar os dados do pedido.');
+        M.toast({ html: `Erro inesperado ao buscar os dados do pedido.`, classes: 'red' });
     }
 }
 
 async function confirmDelete(codigo) {
-	const confirmed = confirm("Tem certeza que deseja excluir este pedido?");
+    const confirmed = confirm("Tem certeza que deseja excluir este pedido?");
     if (!confirmed) return;
 
     const token = localStorage.getItem('token');
@@ -160,14 +161,23 @@ async function confirmDelete(codigo) {
         });
 
         if (response.ok) {
-            alert("Pedido excluído com sucesso!");
+            M.toast({ html: 'Pedido excluído com sucesso!', classes: 'green' });
             searchPedido();
         } else {
-            const errorData = await response.json();
-            alert("Erro ao excluir o pedido: " + (errorData.message || response.statusText));
+            const errorText = await response.text(); // Captura mensagem simples retornada
+            M.toast({ html: `Erro ao excluir o pedido: ${errorText}`, classes: 'red' });
         }
     } catch (error) {
         console.error("Erro ao excluir o pedido:", error);
-        alert("Erro inesperado ao tentar excluir o pedido.");
+        M.toast({ html: `Erro inesperado ao tentar excluir o pedido.`, classes: 'red' });
     }
+}
+
+function formatarDataBrasilia(dataISO) {
+  const data = new Date(dataISO);
+  const utc = data.getTime() + (data.getTimezoneOffset() * 60000);
+  const offsetBrasilia = -3 * 60 * 60000;
+  const dataBrasilia = new Date(utc + offsetBrasilia);
+
+  return dataBrasilia.toLocaleDateString('pt-BR');
 }
