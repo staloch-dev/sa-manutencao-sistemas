@@ -7,6 +7,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 public class EllemVeigaOficialApplication {
 	public static void main(String[] args) {
 		SpringApplication.run(EllemVeigaOficialApplication.class, args);
+		System.err.println("Acesse em http://localhost:8080/login");
 	
 	}
 } 

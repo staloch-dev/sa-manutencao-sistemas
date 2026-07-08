@@ -1,6 +1,8 @@
 package com.tcc2.ellemVeigaOficial.models;
 
 import java.util.Date;
+import java.util.List;
+
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -12,6 +14,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -23,48 +26,51 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @Entity
 public class Venda {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "codigo_ven")
-    private Long id;
+	private Long id;
 	@Column(name = "data_ven", nullable = false, length = 100)
-    private Date data;
+	private Date data;
 	@Column(name = "comissao_ven", length = 100)
-    private Float comissao;
+	private Float comissao;
 	@Column(name = "valtot_ven", nullable = false, length = 100)
-    private Float valorTotal;
+	private Float valorTotal;
 	@Column(name = "qtdparcela_ven", length = 100)
-    private int parcela;
+	private int parcela;
 	@Column(name = "observacao_ven", length = 100)
-    private String observacao;
+	private String observacao;
 	@Column(name = "frete_ven", length = 100)
-    private Float frete;
+	private Float frete;
 	@Column(name = "valent_ven", nullable = false, length = 100)
-    private Float valorEntrada;
+	private Float valorEntrada;
 	@Column(name = "valrest_ven", nullable = false, length = 100)
-    private Float valorRestante;
+	private Float valorRestante;
 
 	@ManyToOne(cascade = CascadeType.MERGE, fetch = FetchType.EAGER)
 	@JoinColumn(name = "codusu_ven")
 	private Usuario usuario;
-	
+
 	@ManyToOne(cascade = CascadeType.MERGE, fetch = FetchType.EAGER)
 	@JoinColumn(name = "codped_ven")
-    private Pedido pedido;
-	
+	private Pedido pedido;
+
 	@ManyToOne(cascade = CascadeType.MERGE, fetch = FetchType.EAGER)
 	@JoinColumn(name = "codcli_ven")
-    private Cliente cliente;
-	
+	private Cliente cliente;
+
 	@ManyToOne(cascade = CascadeType.MERGE, fetch = FetchType.EAGER)
 	@JoinColumn(name = "codvend_ven")
-    private Vendedor vendedor;
-	
-    @Enumerated(EnumType.STRING)
+	private Vendedor vendedor;
+
+	@Enumerated(EnumType.STRING)
 	@Column(name = "forpag_ven", length = 25)
-    private FormaPagamento formaPagamento;
-	
-    @Enumerated(EnumType.STRING)
+	private FormaPagamento formaPagamento;
+
+	@Enumerated(EnumType.STRING)
 	@Column(name = "tipent_ven", length = 25)
-    private TipoEntrega tipoEntrega;
+	private TipoEntrega tipoEntrega;
+
+	@OneToMany(mappedBy = "venda", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+	private List<ProdutoVenda> itensVenda;
 }

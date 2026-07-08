@@ -44,6 +44,19 @@ document.addEventListener('DOMContentLoaded', function () {
     M.updateTextFields();
     const tabs = document.querySelectorAll('.tabs');
     M.Tabs.init(tabs);
+    setTimeout(() => {
+        document.getElementById('nome').value = '';
+        document.getElementById('observacoes').value = '';
+        document.getElementById('logadouro').value = '';
+        document.getElementById('cidade').value = '';
+        document.getElementById('estado').value = '';
+        document.getElementById('cep').value = '';
+        formaPagamentoSelect.value = '';
+        tipoEntregaSelect.value = '';
+        M.FormSelect.init(formaPagamentoSelect);
+        M.FormSelect.init(tipoEntregaSelect);
+        M.updateTextFields();
+    }, 50);
 });
 
 document.getElementById('salvarBtn').addEventListener('click', async function (event) {
