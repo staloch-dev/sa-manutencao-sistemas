@@ -45,14 +45,14 @@ document.addEventListener('DOMContentLoaded', function () {
     const tabs = document.querySelectorAll('.tabs');
     M.Tabs.init(tabs);
     setTimeout(() => {
-        document.getElementById('nome').value = '';
-        document.getElementById('observacoes').value = '';
-        document.getElementById('logadouro').value = '';
-        document.getElementById('cidade').value = '';
-        document.getElementById('estado').value = '';
-        document.getElementById('cep').value = '';
-        formaPagamentoSelect.value = '';
-        tipoEntregaSelect.value = '';
+        document.getElementById('nome').value = cliente.nome ?? ''; // Adicionar cliente.nome ?? (Para adicionar o valor de para cada get)
+        document.getElementById('observacoes').value = cliente.observacao ?? '';// Adicionar cliente.observacao ?? (Para adicionar o valor de para cada get)
+        document.getElementById('logadouro').value = cliente.logadouro ??'';// Adicionar cliente.logadouro ?? (Para adicionar o valor de para cada get)
+        document.getElementById('cidade').value = cliente.cidade ?? '';// Adicionar cliente.cidade ?? (Para adicionar o valor de para cada get)
+        document.getElementById('estado').value = cliente.estado ?? '';// Adicionar cliente.estado ?? (Para adicionar o valor de para cada get)
+        document.getElementById('cep').value = cliente.cep ?? '';// Adicionar cliente.cep ?? (Para adicionar o valor de para cada get)
+        formaPagamentoSelect.value = cliente.forma_pagamento ?? '';// Adicionar cliente.forma_pagamento ?? (Para adicionar o valor de para cada get)
+        tipoEntregaSelect.value = cliente.tipo_entrega ?? '';// Adicionar cliente.tipo_entrega ?? (Para adicionar o valor de para cada get)
         M.FormSelect.init(formaPagamentoSelect);
         M.FormSelect.init(tipoEntregaSelect);
         M.updateTextFields();
