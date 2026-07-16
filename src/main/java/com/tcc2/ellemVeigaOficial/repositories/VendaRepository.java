@@ -23,7 +23,7 @@ public interface VendaRepository extends JpaRepository<Venda, Long> {
                      @Param("dataFim") Date dataFim,
                      @Param("formaPagamento") FormaPagamento formaPagamento);
 
-       @Query("SELECT v FROM Venda v LEFT JOIN v.itensVenda p WHERE " +
+       @Query("SELECT DISTINCT v FROM Venda v LEFT JOIN FETCH v.itensVenda WHERE " +
                      "(:idVenda IS NULL OR v.id = :idVenda) AND " +
                      "(:nomeCliente IS NULL OR (v.cliente IS NOT NULL AND LOWER(v.cliente.nome) LIKE LOWER(CONCAT('%', :nomeCliente, '%')))) AND "
                      +
