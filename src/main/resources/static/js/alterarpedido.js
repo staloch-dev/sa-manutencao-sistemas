@@ -30,16 +30,16 @@ document.addEventListener('DOMContentLoaded', function () {
         const idPedido = pedido.id;
 
         // === Preenche os dados do pedido ===
-        document.getElementById('codigo').value = id || '';
+        document.getElementById('codigo').value = idPedido || '';
         document.getElementById('data').value = pedido.data?.split('T')[0] || '';
-        document.getElementById('cliente').value = pedido.cliente || '';
-        document.getElementById('dataentrega').value = pedido.entrega?.split('T')[0] || '';
-        document.getElementById('status').value = pedido.pedido?.toLowerCase() || '';
+        document.getElementById('cliente').value = pedido.cliente?.nome || '';
+        document.getElementById('dataentrega').value = pedido.data_entrega?.split('T')[0] || '';
+        document.getElementById('status').value = pedido.status_pedido?.toLowerCase() || '';
         document.getElementById('frete').value = pedido.frete || '';
         document.getElementById('valortotal').value = pedido.valor_total || '';
-        document.getElementById('descrevend').value = pedido.revendedor || '';
-        document.getElementById('tipoentrega').value = pedido.tipoentrega?.toLowerCase() || '';
-        document.getElementById('formapagamento').value = pedido.formapagamento?.toLowerCase() || '';
+        document.getElementById('descrevend').value = pedido.desconto_revendedor || '';
+        document.getElementById('tipoentrega').value = pedido.tipo_entrega?.toLowerCase() || '';
+        document.getElementById('formapagamento').value = pedido.forma_pagamento?.toLowerCase() || '';
         document.getElementById('valorentrada').value = pedido.valor_entrada || '';
         document.getElementById('valorrestante').value = pedido.valor_restante || '';
         document.getElementById('parcelas').value = pedido.qtd_parcela || '';
@@ -65,7 +65,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             produtos.forEach(pp => {
                 const nomeProduto = pp.produto?.nome || pp.nome || '';
-                const idPedidoProduto = pp.id; 
+                const idPedidoProduto = pp.id;
                 const idProduto = pp.produto?.id || '';
                 const row = `
                     <tr data-id-pedido-produto="${idPedidoProduto}" data-temp-id="temp-162435" data-id-produto="${idProduto}">
@@ -190,9 +190,9 @@ async function editarPedido() {
     const token = localStorage.getItem('token');
     const response = await fetch(`../pedido/${pedidoParaEditar.id}`, {
       method: 'PUT',
-      headers: { 
+      headers: {
         'Authorization': `Bearer ${token}`,
-        'Content-Type': 'application/json' 
+        'Content-Type': 'application/json'
       },
       body: JSON.stringify(pedido)
     });
