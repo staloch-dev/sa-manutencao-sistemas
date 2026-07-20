@@ -26,12 +26,12 @@ public class ClienteController {
     public List<Cliente> getAllClientes() {
         return service.findAll();
     }
-    
+
     @GetMapping("/cliente/{id}")
     public ResponseEntity<Cliente> getClienteById(@PathVariable Long id) {
         return ResponseEntity.ok(service.findById(id));
     }
-    
+
     @PostMapping("/cliente")
     public ResponseEntity<Cliente> addCliente(@RequestBody Cliente cliente){
         return ResponseEntity.status(HttpStatus.CREATED).body(service.addCliente(cliente));
@@ -44,9 +44,8 @@ public class ClienteController {
 
     @DeleteMapping("/cliente/{id}")
     public ResponseEntity<Void> deleteCliente(@PathVariable Long id) {
-        Cliente cliente = repository.findById(id).orElse(null);
-        if (cliente == null) return ResponseEntity.notFound().build();
-        return ResponseEntity.ok("Cliente removido com sucesso");
+        service.delete(id);
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/cliente/buscar")
