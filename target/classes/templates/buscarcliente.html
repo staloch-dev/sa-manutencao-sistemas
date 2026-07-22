@@ -50,7 +50,12 @@
             <thead>
                 <tr>
                     <th>Código</th>
-                    <th>Nome</th>
+                    <th th class="sortable" onclick="toggleSort('nome')">Nome
+                        <span id="sort-icon-nome" class="material-icons sort-icon"></span>
+                    </th>
+                    <th class="sortable" onclick="toggleSort('cidade')">Cidade
+                        <span id="sort-icon-cidade" class="material-icons sort-icon"></span>
+                    </th>
                     <th>Ações</th>
                 </tr>
             </thead>

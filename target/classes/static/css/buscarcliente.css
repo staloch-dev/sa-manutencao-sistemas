@@ -31,7 +31,7 @@
 .icons a:hover {
     background-color: #FFE100;
     border-radius: 5px;
-}	
+}
 .sidebar {
     background-color: #FFE890;
     width: 140px;
@@ -60,7 +60,7 @@
 .sidebar span.material-icons {
     font-size: 40px;
     transform: translateY(4px);
-} 
+}
 .sidebar ul li a.active {
     background-color: #FFE100;
     color: #000;
@@ -113,10 +113,10 @@ h1 {
     cursor: pointer !important;
     margin-top: 05px !important;
     padding: 10px 20px;
-    display: flex;              
-    justify-content: center;    
-    align-items: center;        
-    text-align: center;    
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
 }
 .btn:hover {
     transform: scale(1.05) !important;
@@ -166,10 +166,19 @@ th {
     margin: 0 5px;
 }
 .action-button:hover {
-    color: #FFD700; 
+    color: #FFD700;
 }
 td button:focus,
 td button:active {
     background-color: transparent;
     color: #000;
+}
+
+.sortable {
+    cursor: pointer;
+    user-select: none;
+}
+.sort-icon {
+    font-size: 16px;
+    vertical-align: middle;
 }

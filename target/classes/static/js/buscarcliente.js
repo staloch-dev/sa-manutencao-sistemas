@@ -1,6 +1,8 @@
 let clientesPaginados = [];
 let currentPage = 1;
 const itemsPerPage = 10;
+let sortField = null;
+let sortDirection = 'asc';
 
 function confirmLogout(event) {
 	event.preventDefault();
@@ -18,7 +20,7 @@ async function searchCliente() {
 
 	const params = new URLSearchParams();
 	if (codigo) params.append('id', codigo);
-	if (nome) params.append('nome', nome); 
+	if (nome) params.append('nome', nome);
 
 	try {
 		const response = await fetch(`/cliente/buscar?${params.toString()}`, {
@@ -60,14 +62,14 @@ function populateResultsTable(clientes) {
 
 function renderPage() {
     const tbody = document.querySelector('#resultsTable tbody');
-    tbody.innerHTML = ''; 
+    tbody.innerHTML = '';
 
     const startIndex = (currentPage - 1) * itemsPerPage;
     const endIndex = startIndex + itemsPerPage;
     const pageItems = clientesPaginados.slice(startIndex, endIndex);
 
     if (pageItems.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" style="text-align: center;">Nenhum cliente encontrado</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align: center;">Nenhum cliente encontrado</td></tr>';
         return;
     }
 
@@ -76,6 +78,7 @@ function renderPage() {
         row.innerHTML = `
             <td>${cliente.id}</td>
             <td>${cliente.nome}</td>
+            <td>${cliente.cidade || ''}</td>
             <td>
                 <button class="action-button" onclick="editcliente('${cliente.id}')">
                     <span class="material-icons">edit</span>
@@ -92,6 +95,39 @@ function renderPage() {
     document.getElementById('pageInfo').textContent = `Página ${currentPage} de ${totalPages}`;
     document.getElementById('prevButton').disabled = currentPage === 1;
     document.getElementById('nextButton').disabled = currentPage === totalPages;
+}
+
+function toggleSort(field) {
+    if (sortField === field) {
+        sortDirection = sortDirection === 'asc' ? 'desc' : 'asc';
+    } else {
+        sortField = field;
+        sortDirection = 'asc';
+    }
+
+    clientesPaginados.sort((a, b) => {
+        const valA = (a[field] || '').toString().toLowerCase();
+        const valB = (b[field] || '').toString().toLowerCase();
+
+        if (valA < valB) return sortDirection === 'asc' ? -1 : 1;
+        if (valA > valB) return sortDirection === 'asc' ? 1 : -1;
+        return 0;
+    });
+
+    currentPage = 1;
+    updateSortIcons();
+    renderPage();
+}
+
+function updateSortIcons() {
+    document.querySelectorAll('.sort-icon').forEach(icon => icon.textContent = '');
+
+    if (sortField) {
+        const icon = document.getElementById(`sort-icon-${sortField}`);
+        if (icon) {
+            icon.textContent = sortDirection === 'asc' ? 'arrow_upward' : 'arrow_downward';
+        }
+    }
 }
 
 function changePage(direction) {
